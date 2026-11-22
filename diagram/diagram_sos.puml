@@ -1,36 +1,36 @@
 @startuml
-title Состояния боя с боссом
+title Состояния недельного боя
 
-state "Подготовка" as Prep
-state "Готов к старту" as Ready
-state "Бой активен" as Active
-state "Пауза" as Paused
-state "Победа" as Victory
-state "Бой прерван" as Interrupted
+[*] --> Created : Планировщик создал босса\n(понедельник 01:00)
 
-[*] --> Prep : Бегун выбрал босса
-Prep --> Ready : Данные босса и персонажа загружены
-Prep --> [*] : Ошибка загрузки
+state "Создан\n(сложность по умолчанию: средняя)" as Created
+state "Идёт бой" as Active {
+  state "Готов к пробежке" as Ready
+  state "Пробежка" as Running
+  state "Пауза" as Paused
 
-Ready --> Active : Бегун начал пробежку
-Active --> Paused : Бегун поставил на паузу
-Paused --> Active : Бегун возобновил пробежку
+  [*] --> Ready
+  Ready --> Running : Бегун начал пробежку
+  Running --> Paused : Пауза
+  Paused --> Running : Возобновил
+  Running --> Ready : Пробежка завершена
+}
+state "Босс побеждён" as Won
+state "Итоги недели" as Summary
 
-Active --> Victory : HP босса = 0
-Active --> Interrupted : Бегун завершил пробежку досрочно
-Paused --> Interrupted : Бегун завершил пробежку
+Created --> Created : Бегун изменил сложность\n(до первого боя)
+Created --> Active : Первая пробежка начата
+Active --> Won : HP босса = 0
+Active --> Summary : Конец недели
+Created --> Summary : Конец недели (боя не было)
+Won --> Summary : Конец недели
+Summary --> [*]
 
-Victory --> [*]
-Interrupted --> [*]
-
-Prep : entry / запросить данные босса и персонажа
-Ready : entry / запустить отслеживание GPS
+Created : entry / HP = базовое HP × множитель сложности
 Active : do / получать GPS, считать дистанцию и темп
 Active : do / рассчитывать урон, уменьшать HP босса
-Paused : entry / приостановить расчёт дистанции и урона
-Victory : entry / начислить опыт и награду
-Victory : entry / проверить повышение уровня
-Victory : exit / сохранить результат
-Interrupted : entry / начислить опыт за дистанцию
-Interrupted : exit / сохранить результат
+Won : entry / уведомить бегуна о победе
+Summary : entry / определить порог (50% / 75% / 100%)
+Summary : do / начислить награду и недельный бонус по порогу
+Summary : exit / сохранить итоги, обновить счётчик поражений
 @enduml
